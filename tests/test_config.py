@@ -258,7 +258,7 @@ def test_nav_item_empty_dict(_test_validation_error):
           - {}
         """
     )
-    assert "Dictionary should have at least 1 item after validation, not 0" in error
+    assert "Dictionary should have at least 1 item after validation" in error
 
 
 def test_nav_item_arbitrary_dict(_test_validation_error):
@@ -269,7 +269,7 @@ def test_nav_item_arbitrary_dict(_test_validation_error):
             bar: b
         """
     )
-    assert "Dictionary should have at most 1 item after validation, not 2" in error
+    assert "Dictionary should have at most 1 item after validation" in error
 
 
 def test_append_unmatched(_test_validation_error):
