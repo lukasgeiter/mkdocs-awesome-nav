@@ -233,3 +233,33 @@ def test_alphabetical_title_ignore_case(mkdocs):
         - B: B-upper.md
         """
     )
+
+
+def test_child_can_turn_ignore_case_off(mkdocs):
+    mkdocs.docs(
+        """
+        .nav.yml
+        | sort:
+        |   type: alphabetical
+        |   ignore_case: true
+        sub/
+            c-lower.md
+            | Title: c
+            D-upper.md
+            | Title: D
+            .nav.yml
+            | sort:
+            |   ignore_case: false
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - a: a-lower.md
+        - A: A-upper.md
+        - b: b-lower.md
+        - B: B-upper.md
+        - Sub:
+            - D: sub/D-upper.md
+            - c: sub/c-lower.md
+        """
+    )

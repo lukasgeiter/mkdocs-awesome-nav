@@ -91,7 +91,7 @@ class NavConfig:
             direction = direction or self._parent.sort.direction
             type = type or self._parent.sort.type
             sections = sections or self._parent.sort.sections
-            ignore_case = ignore_case or self._parent.sort.ignore_case
+            ignore_case = self._parent.sort.ignore_case if ignore_case is None else ignore_case
 
         return SortConfig(
             by=by or "path",
