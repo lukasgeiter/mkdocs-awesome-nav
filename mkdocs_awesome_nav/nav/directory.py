@@ -51,22 +51,20 @@ class NavDirectory:
         if self.config.preserve_directory_names:
             return self.path.name
 
-        # Check if we should use index.md title
+        # Check if we should use index.md / README.md title
         if self.config.use_index_title:
-            index_title = self._get_index_md_title(context)
+            index_title = self._get_index_title(context)
             if index_title:
                 return index_title
 
         return dirname_to_title(self.path.name)
 
-    def _get_index_md_title(self, context: MkdocsFilesContext) -> Optional[str]:
-        index_path = self.path / "index.md"
-        file_object = context.get_by_path(index_path)
-        if file_object and isinstance(file_object, Page):
-            markdown, metadata = get_data(file_object.file.content_string)
-            title = metadata.get("title")
-            if title:
-                return title
+    def _get_index_title(self, context: MkdocsFilesContext) -> Optional[str]:
+        for filename in ("index.md", "README.md"):
+            file_object = context.get_by_path(self.path / filename)
+            if file_object and isinstance(file_object, Page):
+                _, metadata = get_data(file_object.file.content_string)
+                return metadata.get("title") or None
         return None
 
     def _flatten_section(self, section: NavSection) -> NavSection | NavPage | list[NavSection | NavPage]:
