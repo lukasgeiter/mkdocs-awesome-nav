@@ -75,7 +75,7 @@ docs/
 
 ## Index.md Title
 
-To use the title from an `index.md` file as the directory navigation title:
+To use the title from an `index.md` (or `README.md`) file as the directory navigation title:
 
 /// tab | `true`
 <div class="awesome-example" markdown>
@@ -134,7 +134,7 @@ docs/
 ///
 
 !!! info "Title extraction priority"
-    The plugin looks for a `title` field in the frontmatter metadata of `index.md` first, then it falls back to the default directory name formatting.
+    The plugin looks for a `title` field in the frontmatter metadata of `index.md` (or `README.md` if no `index.md` exists) first, then it falls back to the default directory name formatting.
 
 ??? tip "Child directories inherit this setting"
     `use_index_title` applies to all child directories as well, unless it's overridden by a `.nav.yml` there.

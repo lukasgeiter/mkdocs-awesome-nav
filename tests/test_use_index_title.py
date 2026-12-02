@@ -208,3 +208,145 @@ def test_with_preserve_directory_names(mkdocs):
             - Another page: user-guide/another-page.md
         """
     )
+
+
+def test_readme(mkdocs):
+    """Test that README.md title is used when enabled and no index.md exists."""
+    mkdocs.docs(
+        """
+        user-guide/
+            README.md
+            | ---
+            | title: User Guide Documentation
+            | ---
+            | # User Guide
+            another-page.md
+            .nav.yml
+            | use_index_title: true
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - User Guide Documentation:
+            - User Guide Documentation: user-guide/README.md
+            - Another page: user-guide/another-page.md
+        """
+    )
+
+
+def test_readme_disabled_by_default(mkdocs):
+    """Test that README.md title is not used when the feature is disabled (default)."""
+    mkdocs.docs(
+        """
+        user-guide/
+            README.md
+            | ---
+            | title: User Guide Documentation
+            | ---
+            | # User Guide
+            another-page.md
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - User guide:
+            - User Guide Documentation: user-guide/README.md
+            - Another page: user-guide/another-page.md
+        """
+    )
+
+
+def test_readme_no_metadata(mkdocs):
+    """Test fallback to directory name when README.md has no title metadata."""
+    mkdocs.docs(
+        """
+        user-guide/
+            README.md
+            | # User Guide
+            |
+            | This is content without frontmatter title.
+            another-page.md
+            .nav.yml
+            | use_index_title: true
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - User guide:
+            - User Guide: user-guide/README.md
+            - Another page: user-guide/another-page.md
+        """
+    )
+
+
+def test_readme_and_index_precedence(mkdocs):
+    """Test that index.md takes precedence over README.md when both exist."""
+    mkdocs.docs(
+        """
+        user-guide/
+            index.md
+            | ---
+            | title: Index Title
+            | ---
+            | # Index
+            README.md
+            | ---
+            | title: README Title
+            | ---
+            | # README
+            another-page.md
+            .nav.yml
+            | use_index_title: true
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - Index Title:
+            - Index Title: user-guide/index.md
+            - Another page: user-guide/another-page.md
+        """
+    )
+
+
+def test_readme_and_index_without_metadata(mkdocs):
+    """Test that index.md without metadata takes precedence over README.md with title."""
+    mkdocs.docs(
+        """
+        user-guide/
+            index.md
+            | # Index
+            README.md
+            | ---
+            | title: README Title
+            | ---
+            | # README
+            another-page.md
+            .nav.yml
+            | use_index_title: true
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - User guide:
+            - Index: user-guide/index.md
+            - Another page: user-guide/another-page.md
+        """
+    )
+
+
+def test_no_index_or_readme(mkdocs):
+    """Test fallback to directory name when neither index.md nor README.md exists."""
+    mkdocs.docs(
+        """
+        user-guide/
+            another-page.md
+            .nav.yml
+            | use_index_title: true
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - User guide:
+            - Another page: user-guide/another-page.md
+        """
+    )
