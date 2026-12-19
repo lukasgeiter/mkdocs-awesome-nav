@@ -251,6 +251,30 @@ def test_nav_item_pattern_options_empty_string(_test_validation_error):
     assert "String should have at least 1 character" in error
 
 
+@pytest.mark.parametrize("item", [".", "Myself: ./", "Group: [{Myself: ././}]"])
+def test_nav_current_directory(mkdocs, logs, item):
+    mkdocs.docs(
+        f"""
+        manual/
+            guide.md
+            .nav.yml
+            | nav:
+            |   - {item}
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - Manual:
+            - Guide: manual/guide.md
+        """
+    )
+    assert len(logs.from_plugin) == 1
+    level, message = logs.from_plugin[0]
+    assert level == logging.ERROR
+    assert "Validation error [manual/.nav.yml]" in message
+    assert "Navigation cannot reference its own directory" in message
+
+
 def test_nav_item_empty_dict(_test_validation_error):
     error = _test_validation_error(
         """
