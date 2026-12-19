@@ -6,7 +6,7 @@ from typing import Annotated, Literal, Optional
 
 import yaml
 from mkdocs.structure.files import File
-from pydantic import BaseModel, Field, RootModel
+from pydantic import AfterValidator, BaseModel, Field, RootModel
 
 from mkdocs_awesome_nav.nav.context import Directory, MkdocsFilesContext, Page
 from mkdocs_awesome_nav.nav.link import NavLink
@@ -160,8 +160,17 @@ class IgnoreConfig(RootModel):
         return [self.root]
 
 
+def _validate_nav_target(target: str) -> str:
+    if PurePosixPath(target) == PurePosixPath("."):
+        raise ValueError("Navigation cannot reference its own directory")
+    return target
+
+
+NavTarget = Annotated[NonEmptyString, AfterValidator(_validate_nav_target)]
+
+
 class NavConfigItemStr(RootModel):
-    root: NonEmptyString
+    root: NavTarget
 
     def parse(self, *, path: PurePosixPath, config: NavConfig, context: MkdocsFilesContext):
         from mkdocs_awesome_nav.nav.directory import NavDirectory
@@ -178,7 +187,7 @@ class NavConfigItemStr(RootModel):
 
 
 class NavConfigItemDict(RootModel):
-    root: Annotated[dict[NonEmptyString, NonEmptyString | list[NavConfigItem]], Field(min_length=1, max_length=1)]
+    root: Annotated[dict[NonEmptyString, NavTarget | list[NavConfigItem]], Field(min_length=1, max_length=1)]
 
     def parse(self, *, path: PurePosixPath, context: MkdocsFilesContext, config: NavConfig):
         from mkdocs_awesome_nav.nav.directory import NavDirectory
