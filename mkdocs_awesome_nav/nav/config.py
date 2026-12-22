@@ -244,5 +244,7 @@ class ConfigModel(BaseModel):
 
     @staticmethod
     def from_yaml(contents: str) -> ConfigModel:
-        data = yaml.safe_load(contents) or {}
-        return ConfigModel(**data)
+        data = yaml.safe_load(contents)
+        if data is None:
+            data = {}
+        return ConfigModel.model_validate(data)

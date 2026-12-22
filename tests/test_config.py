@@ -300,3 +300,62 @@ def test_invalid_yml(mkdocs, logs):
     assert len(logs.from_plugin) == 1
     assert logs.from_plugin[0][0] == logging.ERROR
     assert logs.from_plugin[0][1].startswith("awesome-nav: Parsing error [.nav.yml]\n")
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        "hello",
+        "- a\n- b",
+        "42",
+        "true",
+        "false",
+        "0",
+        '""',
+        "[]",
+    ],
+)
+def test_config_not_a_mapping(_test_validation_error, config):
+    error = _test_validation_error(config)
+    assert "Input should be a valid dictionary" in error
+
+
+def test_config_not_a_mapping_nested(mkdocs, logs):
+    mkdocs.docs(
+        """
+        sub/
+            foo.md
+            .nav.yml
+            | hello
+        """
+    )
+
+    mkdocs.build().assert_nav(
+        """
+        - Sub:
+            - Foo: sub/foo.md
+        """
+    )
+
+    assert len(logs.from_plugin) == 1
+    assert logs.from_plugin[0][0] == logging.ERROR
+    assert logs.from_plugin[0][1].startswith("awesome-nav: Validation error [sub/.nav.yml]\n")
+    assert "Input should be a valid dictionary" in logs.from_plugin[0][1]
+
+
+@pytest.mark.parametrize("config", ["", "# comment\n", "null\n", "{}\n"])
+def test_config_empty(mkdocs, logs, config):
+    mkdocs.docs(
+        """
+        foo.md
+        """
+    )
+    Path("docs/.nav.yml").write_text(config)
+
+    mkdocs.build().assert_nav(
+        """
+        - Foo: foo.md
+        """
+    )
+
+    assert logs.from_plugin == []
