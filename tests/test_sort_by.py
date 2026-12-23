@@ -171,3 +171,36 @@ def test_title_identical(mkdocs):
         - Foo: 2.md
         """
     )
+
+
+def test_title_numeric_yaml(mkdocs):
+    mkdocs.docs(
+        """
+        a.md
+        | ---
+        | title: Alpha
+        | ---
+        b.md
+        | ---
+        | title: 2026
+        | ---
+        c.md
+        | ---
+        | title: 0
+        | ---
+        z.md
+        .nav.yml
+        | sort:
+        |   by: title
+        |   type: alphabetical
+        |   ignore_case: true
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - 0: c.md
+        - 2026: b.md
+        - Alpha: a.md
+        - Z: z.md
+        """
+    )
