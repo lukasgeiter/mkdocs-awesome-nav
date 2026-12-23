@@ -110,8 +110,11 @@ class NavPattern:
         if isinstance(item, NavSection):
             return item.title, path.name, path.as_posix()
 
-        markdown, metadata = get_data(item.page.file.content_string)
-        return metadata.get("title") or item.page.path.name, path.name, path.as_posix()
+        _, metadata = get_data(item.page.file.content_string)
+        title = metadata.get("title")
+        if title is None or title == "":
+            title = item.page.path.name
+        return str(title), path.name, path.as_posix()
 
     @staticmethod
     def _get_item_path(item: NavPage | NavSection):
