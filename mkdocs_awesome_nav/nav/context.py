@@ -28,6 +28,7 @@ class MkdocsFilesContext:
 
         self._by_path: dict[PurePosixPath, FileObject] = dict()
         self.unvisited: set[FileObject] = set()
+        self._children: dict[PurePosixPath, list[FileObject]] = dict()
 
         for file in self._mkdocs_files.documentation_pages(inclusion=InclusionLevel.is_in_nav):
             page = Page(file)
@@ -45,6 +46,9 @@ class MkdocsFilesContext:
             return self._by_path.get(PurePosixPath(mkdocs_file.src_uri), None)
         return self._by_path.get(path, None)
 
+    def get_unvisited_children(self, path: PurePosixPath) -> list[FileObject]:
+        return [child for child in self._children.get(path, []) if child in self.unvisited]
+
     def visit(self, item: FileObject) -> None:
         if item in self.unvisited:
             self.unvisited.remove(item)
@@ -52,6 +56,8 @@ class MkdocsFilesContext:
     def _add_file_object(self, file_object: FileObject):
         self._by_path[file_object.path] = file_object
         self.unvisited.add(file_object)
+        if file_object.path != self.root.path:
+            self._children.setdefault(file_object.path.parent, []).append(file_object)
 
     def _create_directory(self, path: PurePosixPath):
         config_file_path = path / self._config_filename

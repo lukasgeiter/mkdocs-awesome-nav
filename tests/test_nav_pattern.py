@@ -1,3 +1,9 @@
+import sys
+
+import pytest
+from wcmatch import glob
+
+
 def test_or_pattern(mkdocs):
     mkdocs.docs(
         """
@@ -242,3 +248,80 @@ def test_no_matches_nested(mkdocs, logs):
     assert logs.from_plugin == [
         logs.warning("awesome-nav: The nav item 'bar_*.md' doesn't match any files or directories [foo/.nav.yml]")
     ]
+
+
+def test_special_characters_in_directory_name(mkdocs):
+    mkdocs.docs(
+        """
+        a/
+            one.md
+        b/
+            two.md
+        [ab]/
+            three.md
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - '[ab]':
+            - Three: '[ab]/three.md'
+        - A:
+            - One: a/one.md
+        - B:
+            - Two: b/two.md
+        """
+    )
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="backslash is only a path separator on Windows")
+def test_escaped_backslash_separates_directories(mkdocs):
+    mkdocs.docs(
+        r"""
+        foo/
+            one.md
+        .nav.yml
+        | nav:
+        |   - 'foo\\*.md'
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - One: foo/one.md
+        """
+    )
+
+
+def test_single_level_pattern_only_checks_children(mkdocs, monkeypatch):
+    checked = []
+    globmatch = glob.globmatch
+
+    def spy(path, *args, **kwargs):
+        checked.append(path)
+        return globmatch(path, *args, **kwargs)
+
+    monkeypatch.setattr(glob, "globmatch", spy)
+    mkdocs.docs(
+        """
+        foo.md
+        bar/
+            one.md
+            baz/
+                two.md
+        .nav.yml
+        | nav:
+        |   - foo.md
+        |   - "*"
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - Foo: foo.md
+        - Bar:
+            - One: bar/one.md
+            - Baz:
+                - Two: bar/baz/two.md
+        """
+    )
+    # each directory is checked by "*", and by "@(index.md|README.md)" if it has no .nav.yml
+    assert sorted(set(checked)) == ["bar/", "bar/baz/", "bar/baz/two.md", "bar/one.md"]
+    assert len(checked) == 7

@@ -109,13 +109,12 @@ class NavConfig:
                 if self._parent is not None:
                     patterns.extend(self._parent.ignore)
             else:
-                base_path = self._directory_path
                 if pattern.startswith("/"):
                     pattern = pattern.removeprefix("/")
                 else:
-                    base_path /= "**"
+                    pattern = f"**/{pattern}"
 
-                patterns.append(create_absolute_pattern(base_path, pattern))
+                patterns.append(create_absolute_pattern(self._directory_path, pattern))
 
         return patterns
 
