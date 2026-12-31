@@ -64,7 +64,8 @@ class NavDirectory:
             file_object = context.get_by_path(self.path / filename)
             if file_object and isinstance(file_object, Page):
                 _, metadata = get_data(file_object.file.content_string)
-                return metadata.get("title") or None
+                title = metadata.get("title")
+                return str(title) if title is not None else None
         return None
 
     def _flatten_section(self, section: NavSection) -> NavSection | NavPage | list[NavSection | NavPage]:

@@ -44,6 +44,37 @@ def test_enabled_via_local_config(mkdocs):
     )
 
 
+def test_sort_sections_by_numeric_index_title(mkdocs):
+    mkdocs.docs(
+        """
+        latest/
+            index.md
+            | ---
+            | title: 2026
+            | ---
+        previous/
+            README.md
+            | ---
+            | title: 0
+            | ---
+        .nav.yml
+        | use_index_title: true
+        | sort:
+        |   by: title
+        |   type: alphabetical
+        |   ignore_case: true
+        """
+    )
+    mkdocs.build().assert_nav(
+        """
+        - "0":
+            - 0: previous/README.md
+        - "2026":
+            - 2026: latest/index.md
+        """
+    )
+
+
 def test_explicit_title_override(mkdocs):
     """Test that explicitly set title overrides index.md title."""
     mkdocs.docs(
