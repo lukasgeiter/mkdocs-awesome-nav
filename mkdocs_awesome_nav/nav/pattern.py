@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from pathlib import PurePosixPath
 from typing import Any, cast
 
@@ -8,7 +8,7 @@ from wcmatch import glob
 
 from mkdocs_awesome_nav import log
 from mkdocs_awesome_nav.nav.config import NavConfig
-from mkdocs_awesome_nav.nav.context import Directory, MkdocsFilesContext, Page
+from mkdocs_awesome_nav.nav.context import Directory, FileObject, MkdocsFilesContext, Page
 from mkdocs_awesome_nav.nav.directory import NavDirectory
 from mkdocs_awesome_nav.nav.page import NavPage
 from mkdocs_awesome_nav.nav.section import NavSection
@@ -44,7 +44,7 @@ class NavPattern:
         absolut_pattern = create_absolute_pattern(self.path, self.pattern)
         matches: list[NavPage | NavDirectory] = []
 
-        for file_object in context.unvisited:
+        for file_object in self._get_candidates(context):
             path = file_object.path.as_posix()
             if isinstance(file_object, Directory):
                 path += "/"
@@ -63,6 +63,13 @@ class NavPattern:
                         matches.append(directory_item)
 
         return matches
+
+    def _get_candidates(self, context: MkdocsFilesContext) -> Collection[FileObject]:
+        # without a path separator or "**", a pattern can only match direct children of the directory
+        # (on Windows, an escaped backslash in a pattern is a path separator too)
+        if "/" in self.pattern.removesuffix("/") or "\\" in self.pattern or "**" in self.pattern:
+            return context.unvisited
+        return context.get_unvisited_children(self.path)
 
     def _sort_items(self, items: list[NavPage | NavSection]) -> None:
         key = self._sort_key_by_path
