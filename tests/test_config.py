@@ -189,6 +189,16 @@ def test_nav_item_empty_string(_test_validation_error):
     assert "String should have at least 1 character" in error
 
 
+def test_nav_item_current_directory(_test_validation_error):
+    error = _test_validation_error(
+        """
+        nav:
+          - .
+        """
+    )
+    assert "Navigation cannot reference its own directory" in error
+
+
 def test_nav_item_value_wrong_type(_test_validation_error):
     error = _test_validation_error(
         """
@@ -207,6 +217,27 @@ def test_nav_item_value_empty_string(_test_validation_error):
         """
     )
     assert "String should have at least 1 character" in error
+
+
+def test_nav_item_value_current_directory(_test_validation_error):
+    error = _test_validation_error(
+        """
+        nav:
+          - Title: ./
+        """
+    )
+    assert "Navigation cannot reference its own directory" in error
+
+
+def test_nav_item_nested_value_current_directory(_test_validation_error):
+    error = _test_validation_error(
+        """
+        nav:
+          - Group:
+              - Title: ././
+        """
+    )
+    assert "Navigation cannot reference its own directory" in error
 
 
 def test_nav_item_title_wrong_type(_test_validation_error):
